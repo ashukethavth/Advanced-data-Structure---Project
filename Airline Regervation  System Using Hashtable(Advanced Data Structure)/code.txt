@@ -1,0 +1,133 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define TABLE_SIZE 10
+// Structure to store passenger information
+typedef struct Passenger {
+ int id; // Unique ID for each passenger
+ char name[100]; // Name of the passenger
+ char seat[10]; // Seat number reserved
+ struct Passenger* next; // Pointer to next passenger in case of collision
+} Passenger;
+// Hash table to store reservations
+Passenger* hashTable[TABLE_SIZE];
+// Hash function to map the passenger ID to an index
+int hashFunction(int id) {
+ return id % TABLE_SIZE;
+}// Function to create a new passenger
+Passenger* createPassenger(int id, const char* name, const char* seat) {
+ Passenger* newPassenger = (Passenger*)malloc(sizeof(Passenger));
+ newPassenger->id = id;
+ strcpy(newPassenger->name, name);
+ strcpy(newPassenger->seat, seat);
+ newPassenger->next = NULL;
+ return newPassenger;
+}// Function to book a reservation
+void bookReservation(int id, const char* name, const char* seat) {
+ int index = hashFunction(id); // Get the index using the hash function
+ Passenger* newPassenger = createPassenger(id, name, seat);
+ // Check if the index is empty (no collision)
+ if (hashTable[index] == NULL) {
+ hashTable[index] = newPassenger;
+ } else {
+ // If collision occurs, add the new passenger at the end of the list
+ Passenger* current = hashTable[index];
+ while (current->next != NULL) {
+ current = current->next;
+ }
+ current->next = newPassenger;
+ }
+ printf("Reservation for %s (ID: %d) has been booked successfully.\n", name, id);
+}// Function to display reservation details of a specific passenger
+void searchReservation(int id) {
+ int index = hashFunction(id);
+ Passenger* current = hashTable[index];
+ // Search the linked list at the index
+ while (current != NULL) {
+ if (current->id == id) {
+ printf("Reservation found: \n");
+ printf("ID: %d\n", current->id);
+ printf("Name: %s\n", current->name);
+ printf("Seat: %s\n", current->seat);
+ return;
+ }
+ current = current->next;
+ } // If no reservation is found
+ printf("No reservation found with ID: %d\n", id);
+}// Function to cancel a reservation
+void cancelReservation(int id) {
+ int index = hashFunction(id);
+ Passenger* current = hashTable[index];
+ Passenger* previous = NULL;
+ // Search for the passenger in the linked list at the index
+ while (current != NULL && current->id != id) {
+ previous = current;
+ current = current->next;
+ } // If the passenger is found
+ if (current != NULL) {
+ if (previous == NULL) {
+ // If it's the first node in the list
+ hashTable[index] = current->next;
+ } else {
+ // Bypass the node to delete it
+ previous->next = current->next;
+ }
+ free(current); // Free the memory
+ printf("Reservation with ID %d has been canceled.\n", id);
+ } else {
+ // If no reservation is found
+ printf("No reservation found with ID: %d\n", id);
+ }
+}
+// Function to display all reservations
+void displayAllReservations() {
+ printf("\nDisplaying all reservations:\n");
+ for (int i = 0; i < TABLE_SIZE; i++) {
+ if (hashTable[i] != NULL) {
+ Passenger* current = hashTable[i];
+ while (current != NULL) {
+ printf("ID: %d, Name: %s, Seat: %s\n", current->id, current->name, current->seat);
+ current = current->next;
+ }
+ }
+ }
+}
+// Main function to run the Airline Reservation System
+void main() {
+ // Initialize hash table with NULL
+ for (int i = 0; i < TABLE_SIZE; i++) {
+ hashTable[i] = NULL;
+ }
+ // Test the system with some operations
+int n,ch;
+char s1[100];
+char s2[100];
+while(1){
+printf("operations:1.bookreservation\n2.searchreservation\n3.cancel 
+reservation\n4.display all reservations\n5.exit\n");
+printf("enter your choice:");
+scanf("%d",&ch);
+switch(ch){
+case 1: printf("\nenter your details to reserve a seat:");
+printf("\nenter your id:");
+scanf("%d",&n);
+printf("\nenter your name:");
+scanf("%s",s1);
+printf("\nenter your seat:");
+scanf("%s",s2);
+ bookReservation(n,s1,s2);
+break;
+case 2:printf("\nenter your id to search:");
+scanf("%d",&n);
+ searchReservation(n); 
+break; // Search for Jane Smith's reservation
+case 3:printf("\nenter your id to cancel the booking:");
+scanf("%d",&n);
+ cancelReservation(n);
+break; // Cancel reservation for John Doe
+case 4:displayAllReservations(); 
+break;
+case 5:exit(0); // Display all reservations
+}
+}
+}
